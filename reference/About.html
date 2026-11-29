@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viraj Thakre — What I do, studies, process</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#fff}
+  body{color:#000;font-family:'Poppins',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  a:focus-visible{outline:2px solid #000;outline-offset:4px}
+
+  .bar{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;justify-content:space-between;padding:16px clamp(16px,2.2vw,32px);
+    color:#fff;mix-blend-mode:difference;pointer-events:none;font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
+  .bar a{pointer-events:auto;transition:opacity .2s}.bar a:hover{opacity:.5}
+  .brand{position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:50;color:#fff;mix-blend-mode:difference;
+    font-size:12px;font-weight:600;white-space:nowrap}
+
+  .gap{height:60vh;background:#fff}
+  .next{min-height:80vh;display:grid;place-items:center;color:#686B63;font-size:14px}
+
+  /* Pinned stage */
+  .orbit{position:relative;height:100vh;height:100svh;overflow:hidden;background:#fff}
+  .ring{position:absolute;inset:0;z-index:1;pointer-events:none}
+  .thumb{position:absolute;left:50%;top:50%;width:clamp(48px,7vw,104px);overflow:hidden;background:#eee;will-change:transform}
+  .thumb img{display:block;width:100%;height:100%;object-fit:cover}
+
+  /* All three blocks share one grid cell, so the container always fits the tallest one */
+  .copy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;display:grid;
+    width:min(640px,calc(100vw - 40px));text-align:left}
+  .blk{grid-area:1/1;opacity:0}
+  .blk h2{font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin-bottom:16px}
+  .blk p{font-size:clamp(16px,1.65vw,22px);line-height:1.55;font-weight:500;margin-bottom:14px}
+
+  /* Reduced motion: no pin, no orbit, blocks read as a normal page */
+  .orbit.static{height:auto;overflow:visible;padding:14vh 20px}
+  .orbit.static .ring{display:none}
+  .orbit.static .copy{position:static;transform:none;display:block;margin:0 auto}
+  .orbit.static .blk{opacity:1!important;transform:none!important;margin-bottom:64px}
+</style>
+</head>
+<body>
+
+<nav class="bar" aria-label="Primary"><a href="#archive">Archive</a><a href="#contact">Contact</a></nav>
+<a class="brand" href="#top" aria-label="Viraj Thakre, back to top">Viraj Thakre</a>
+
+<div class="gap" id="top"></div>
+
+<section class="orbit" id="orbit" aria-label="What I do, my studies and my process">
+  <div class="ring" id="ring" aria-hidden="true"></div>
+  <div class="copy" id="copy">
+    <div class="blk">
+      <h2>What I do</h2>
+      <p>I work across the parts of product design that turn an idea into a usable experience — understanding the problem, organising information, shaping interactions and refining the interface.</p>
+      <p>My focus is on making digital products easier to navigate, easier to understand and more coherent across devices.</p>
+    </div>
+    <div class="blk">
+      <h2>My studies</h2>
+      <p>I'm pursuing a Bachelor of Design in UI/UX Design at D Y Patil International University, Pune.</p>
+      <p>My design education complements hands-on work in research, interface design, prototyping, branding and frontend development.</p>
+    </div>
+    <div class="blk">
+      <h2>My process</h2>
+      <p>I prefer to understand the problem before committing to a solution.</p>
+      <p>I organise what I've learned, map the journey, explore possible directions, build prototypes and refine the experience around its purpose. My frontend background helps me think about feasibility while designing.</p>
+    </div>
+  </div>
+</section>
+
+<div class="next" id="contact">Next section</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+
+  /* ---------- Content: swap the src values for your own images ---------- */
+  const u = id => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=400&q=70`;
+  const ITEMS = [
+    { src:u('1529626455594-4ff0802cfb7e'), ratio:'3/4' },
+    { src:u('1509631179647-0177331693ae'), ratio:'1/1' },
+    { src:u('1515886657613-9f3515b0c78f'), ratio:'4/5' },
+    { src:u('1483985988355-763728e1935b'), ratio:'4/3' },
+    { src:u('1496747611176-843222e1e57c'), ratio:'3/4' },
+    { src:u('1490481651871-ab68de25d43d'), ratio:'1/1' },
+    { src:u('1534528741775-53994a69daeb'), ratio:'4/5' },
+    { src:u('1487412720507-e7ab37603c6f'), ratio:'3/4' },
+  ];
+
+  const ring = document.getElementById('ring');
+  const thumbs = ITEMS.map(d => {
+    const el = document.createElement('div');
+    el.className = 'thumb';
+    el.style.aspectRatio = d.ratio;
+    const img = new Image();
+    img.alt = ''; img.decoding = 'async'; img.src = d.src;
+    img.onerror = () => img.remove();
+    el.append(img);
+    ring.append(el);
+    return el;
+  });
+
+  const copy = document.getElementById('copy');
+  const blocks = [...copy.querySelectorAll('.blk')];
+  const N = thumbs.length;
+
+  /* ---------- Orbit math ----------
+     state.a  rotation of the whole ring (radians), driven by scroll
+     state.r  radius multiplier: <1 clustered at centre, 1 = resting orbit, >1 = leaving the viewport
+     state.o  ring opacity
+     Position is parametric: x = cos(θ)·Rx, y = sin(θ)·Ry. Each thumbnail is rotated by θ + 90°
+     so its long axis follows the tangent of the ellipse. */
+  const state = { a:0, r:.1, o:0 };
+  let Rx = 300, Ry = 200;
+
+  // The ellipse is sized from the measured text box so thumbnails frame the words, not cover them.
+  // Scaling the half-width/height by √2 makes the ellipse clear the rectangle's corners.
+  function measure(){
+    const t = copy.getBoundingClientRect();
+    const cw = thumbs[0].offsetWidth;
+    Rx = Math.min(t.width / 2 * 1.42 + cw * .5 + 28, innerWidth * .52);
+    Ry = Math.min(t.height / 2 * 1.42 + cw * .6 + 28, innerHeight * .47);
+  }
+
+  function render(){
+    thumbs.forEach((el, i) => {
+      const th = i * (Math.PI * 2 / N) - Math.PI / 2 + state.a;
+      const x = Math.cos(th) * Rx * state.r;
+      const y = Math.sin(th) * Ry * state.r;
+      const s = .55 + .45 * Math.min(state.r, 1);
+      el.style.opacity = state.o;
+      el.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px) rotate(${th * 180 / Math.PI + 90}deg) scale(${s})`;
+    });
+  }
+
+  const mm = gsap.matchMedia();
+
+  mm.add('(prefers-reduced-motion: no-preference)', () => {
+    gsap.set(blocks, { opacity:0, y:24 });
+
+    const tl = gsap.timeline({
+      defaults:{ ease:'none' },
+      scrollTrigger:{ trigger:'#orbit', start:'top top', end:'+=300%', pin:true, scrub:1, invalidateOnRefresh:true }
+    });
+    tl.eventCallback('onUpdate', render);
+
+    // Whole-ring rotation: one full turn across the three steps
+    tl.to(state, { a:Math.PI * 2, duration:1 }, 0);
+
+    // Entrance: thumbnails expand from the centre to the orbit
+    tl.to(state, { r:1, duration:.14, ease:'power2.out' }, 0);
+    tl.to(state, { o:1, duration:.06 }, 0);
+
+    // Exit: ring leaves beyond the viewport edges and fades, final text stays
+    tl.to(state, { r:2.1, duration:.14, ease:'power1.in' }, .86);
+    tl.to(state, { o:0, duration:.08 }, .92);
+
+    // Cross-fades: step 1 → 2 at ⅓, step 2 → 3 at ⅔
+    tl.to(blocks[0], { opacity:1, y:0, duration:.08 }, .02);
+    tl.to(blocks[0], { opacity:0, y:-24, duration:.06 }, .30);
+    tl.fromTo(blocks[1], { opacity:0, y:24 }, { opacity:1, y:0, duration:.06, immediateRender:false }, .34);
+    tl.to(blocks[1], { opacity:0, y:-24, duration:.06 }, .63);
+    tl.fromTo(blocks[2], { opacity:0, y:24 }, { opacity:1, y:0, duration:.06, immediateRender:false }, .67);
+
+    return () => {};   // matchMedia cleans the timeline up when the preference changes
+  });
+
+  mm.add('(prefers-reduced-motion: reduce)', () => {
+    document.getElementById('orbit').classList.add('static');
+    return () => document.getElementById('orbit').classList.remove('static');
+  });
+
+  // Re-measure on every refresh (resize, orientation change, fonts) so the orbit adapts to the screen
+  ScrollTrigger.addEventListener('refresh', () => { measure(); render(); });
+  measure(); render();
+  addEventListener('load', () => ScrollTrigger.refresh());
+  if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
+</script>
+</body>
+</html>

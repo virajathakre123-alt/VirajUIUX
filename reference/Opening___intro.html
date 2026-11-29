@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viraj Thakre — UI/UX Designer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:#fff}
+  body{background:#fff;color:#000;font-family:'Poppins',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  a:focus-visible{outline:2px solid #000;outline-offset:4px}
+
+  /* Header: white text + difference blend = black on white, inverted over photos (always legible) */
+  .bar{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;justify-content:space-between;
+    padding:16px clamp(16px,2.2vw,32px);color:#fff;mix-blend-mode:difference;pointer-events:none;
+    font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
+  .bar a{pointer-events:auto;transition:opacity .2s}.bar a:hover{opacity:.5}
+
+  /* Hero (pinned by ScrollTrigger) */
+  .hero{position:relative;height:100vh;height:100svh;overflow:hidden;background:#fff}
+  .name{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;white-space:nowrap;
+    color:#fff;mix-blend-mode:difference;font-weight:600;letter-spacing:-.03em;line-height:1;
+    font-size:clamp(40px,8.5vw,128px);pointer-events:none}
+  .deck{position:absolute;inset:0;z-index:2}
+  .c{position:absolute;left:0;top:0;margin:0;overflow:hidden;will-change:transform;background:#eee;
+    width:max(calc(var(--w) * 1vw),96px)}
+  .c img{display:block;width:100%;height:100%;object-fit:cover}
+  @media(max-width:700px){.c{width:max(calc(var(--w) * 1.9vw),88px)}}
+
+  /* About */
+  .about{background:#fff;position:relative;z-index:6;padding:18vh 20px 16vh;text-align:center}
+  .about .in{max-width:520px;margin:0 auto}
+  .about img{display:block;width:clamp(150px,18vw,220px);aspect-ratio:1/1;object-fit:cover;margin:0 auto 44px;filter:grayscale(1)}
+  .about p{font-size:clamp(17px,1.5vw,21px);line-height:1.6;font-weight:400;margin-bottom:28px}
+  footer{height:30vh}
+
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav class="bar" aria-label="Primary">
+  <a href="#archive">Archive</a>
+  <a href="#contact">Contact</a>
+</nav>
+
+<main>
+  <section class="hero" aria-label="Viraj Thakre">
+    <h1 class="name">Viraj Thakre</h1>
+    <div class="deck" id="deck"></div>
+  </section>
+
+  <section class="about" id="about" aria-label="About">
+    <div class="in">
+      <img id="portrait" alt="Portrait placeholder. Replace with a photo of Viraj." src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&h=600&q=70">
+      <p>I'm Viraj — a UI/UX and Product Designer with a frontend development mindset. I explore how people interact with digital products, turn complex workflows into clearer experiences, and bring ideas closer to reality through design and code.</p>
+      <p>My work sits at the intersection of user experience, visual design, and frontend development. I enjoy untangling complicated workflows, organising information, and turning early ideas into interfaces that feel intuitive and considered.</p>
+    </div>
+  </section>
+  <footer id="contact"></footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+
+  /* ---------- Content: swap the src values for your own images ---------- */
+  const u = id => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=700&q=70`;
+  // w: width in vw · ratio: CSS aspect-ratio · tx/ty: scatter target in % of viewport width/height
+  // k: how far it travels past the edge in the exit phase (varies = parallax depth)
+  const ITEMS = [
+    { src:u('1529626455594-4ff0802cfb7e'), w:13, ratio:'3/4', tx:-40, ty:-30, k:2.6 },
+    { src:u('1515886657613-9f3515b0c78f'), w:11, ratio:'4/5', tx: 38, ty:-34, k:2.2 },
+    { src:u('1509631179647-0177331693ae'), w:16, ratio:'4/3', tx:-64, ty:  8, k:1.6 }, // leaves the screen early
+    { src:u('1496747611176-843222e1e57c'), w:12, ratio:'3/4', tx: 64, ty: 12, k:1.7 }, // leaves the screen early
+    { src:u('1483985988355-763728e1935b'), w:15, ratio:'3/2', tx:-28, ty: 40, k:2.4 },
+    { src:u('1490481651871-ab68de25d43d'), w:11, ratio:'3/4', tx: 30, ty: 38, k:2.0 },
+    { src:u('1534528741775-53994a69daeb'), w:10, ratio:'1/1', tx: -6, ty:-44, k:3.0 },
+    { src:u('1487412720507-e7ab37603c6f'), w:12, ratio:'3/4', tx:  8, ty: 44, k:2.8 },
+    { src:u('1524504388940-b1c1722653e1'), w:10, ratio:'4/5', tx:-18, ty: -8, k:2.3 },
+    { src:u('1469334031218-e382a71b716b'), w:11, ratio:'3/4', tx: 20, ty:  6, k:2.5 },
+  ];
+
+  /* ---------- Build the deck ---------- */
+  const deck = document.getElementById('deck');
+  const cards = ITEMS.map(d => {
+    const el = document.createElement('div');
+    el.className = 'c';
+    el.style.setProperty('--w', d.w);
+    el.style.aspectRatio = d.ratio;
+    const img = new Image();
+    img.alt = ''; img.decoding = 'async'; img.src = d.src;
+    img.onerror = () => img.remove();            // falls back to the grey tile
+    el.append(img);
+    deck.append(el);
+    return el;
+  });
+
+  // % of viewport -> px, re-evaluated on every refresh so it adapts to any screen size
+  const vw = n => () => n * innerWidth / 100;
+  const vh = n => () => n * innerHeight / 100;
+
+  // State 0: overlapping stack at the centre with small rotation offsets
+  const stack = () => gsap.set(cards, {
+    xPercent:-50, yPercent:-50,
+    left:'50%', top:'50%',
+    x:i => (i - 4.5) * 5, y:i => ((i % 3) - 1) * 6,
+    rotation:i => ((i * 53) % 24) - 12,
+  });
+  stack();
+
+  const mm = gsap.matchMedia();
+
+  mm.add('(prefers-reduced-motion: no-preference)', () => {
+    // Load-in for the stack
+    gsap.from(cards.map(c => c.firstChild), { opacity:0, scale:.92, duration:.9, stagger:.07, ease:'power3.out', delay:.15 });
+    gsap.from('.name', { opacity:0, duration:.8, delay:.1 });
+
+    // Scroll-driven timeline: pinned hero, scrubbed to the scrollbar
+    const tl = gsap.timeline({
+      defaults:{ ease:'none' },
+      scrollTrigger:{ trigger:'.hero', start:'top top', end:'+=320%', pin:true, scrub:1, invalidateOnRefresh:true }
+    });
+
+    ITEMS.forEach((d, i) => {
+      const c = cards[i];
+      const r = ((i * 29) % 30) - 15;
+      // Phase 1: stack scatters toward edges and corners
+      tl.to(c, { x:vw(d.tx), y:vh(d.ty), rotation:r, duration:.45, ease:'power2.out' }, i * .025);
+      // Phase 2: drift fully out of frame, each at its own depth
+      tl.fromTo(c,
+        { x:vw(d.tx), y:vh(d.ty) },
+        { x:vw(d.tx * d.k), y:vh(d.ty * d.k), duration:.5, ease:'power1.in', immediateRender:false },
+        .6 + i * .015);
+    });
+
+    // Name stays pinned while images cross it, then lifts away to clear the stage
+    tl.to('.name', { yPercent:-180, opacity:0, duration:.35, ease:'power1.in' }, .9);
+  });
+
+  // Reduced motion: no pinning or scrubbing, cards simply rest in their scattered positions
+  mm.add('(prefers-reduced-motion: reduce)', () => {
+    ITEMS.forEach((d, i) => gsap.set(cards[i], { x:vw(d.tx), y:vh(d.ty), rotation:((i * 29) % 30) - 15 }));
+  });
+
+  addEventListener('load', () => ScrollTrigger.refresh());
+</script>
+</body>
+</html>

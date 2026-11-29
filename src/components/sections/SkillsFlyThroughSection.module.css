@@ -1,0 +1,73 @@
+.section { position: relative; z-index: 6; overflow: clip; background: var(--bg, #fff); color: var(--ink, #20251f); }
+.capabilitiesScene, .softwareScene { position: relative; display: flex; min-height: 100vh; min-height: 100svh; align-items: center; }
+.sceneInner { width: min(calc(100% - 48px), 1120px); margin: 0 auto; }
+.sectionLabel { margin-bottom: clamp(28px, 5vh, 48px); color: var(--mute, #686b63); font-size: 10px; font-weight: 500; letter-spacing: .18em; }
+
+.capabilitiesScene { padding: 104px 0 78px; }
+.cardStack { position: relative; width: min(760px, 100%); height: clamp(300px, 36vw, 360px); margin: 0 auto; perspective: 1200px; }
+.capability { position: absolute; display: flex; height: clamp(66px, 7vw, 80px); align-items: center; padding: 0 clamp(18px, 2.8vw, 30px); overflow: hidden; border: 1px solid rgb(32 37 31 / 8%); border-radius: 24px; background: var(--card-color); box-shadow: 0 15px 22px rgb(32 37 31 / 17%), 0 5px 12px color-mix(in srgb, var(--card-color) 34%, transparent), inset 0 1px 0 rgb(255 255 255 / 32%); color: #20251f; opacity: 0; transform: rotate(var(--card-rotation)); transform-origin: 50% 50%; will-change: transform, opacity; }
+.capability > span { position: relative; z-index: 1; font-size: clamp(18px, 3.1vw, 36px); font-weight: 600; letter-spacing: -.055em; line-height: 1; white-space: nowrap; }
+.capability1 { top: 0; left: 8%; width: 44%; z-index: 1; }
+.capability2 { top: 16%; left: 39%; width: 48%; z-index: 2; }
+.capability3 { top: 32%; left: 12%; width: 40%; z-index: 3; }
+.capability4 { top: 48%; left: 34%; width: 51%; z-index: 4; }
+.capability5 { top: 64%; left: 9%; width: 58%; z-index: 5; }
+
+.softwareScene { padding: 86px 0 118px; }
+.softwareScene .sceneInner { position: relative; }
+.softwareRow { display: grid; width: 100%; max-width: 1040px; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(7px, 1.4vw, 16px); margin: clamp(30px, 7vh, 66px) auto 0; perspective: 1100px; }
+.tile { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 1px solid rgb(32 37 31 / 12%); border-radius: clamp(8px, 1vw, 13px); background: #f8f8f6; box-shadow: 0 8px 22px rgb(32 37 31 / 7%); color: #20251f; opacity: 0; transform-style: preserve-3d; translate: 0 0; transition: translate 240ms ease, box-shadow 240ms ease, border-color 240ms ease; }
+.tile:hover, .tile:focus-visible { z-index: 2; border-color: rgb(32 37 31 / 22%); box-shadow: 0 14px 27px rgb(32 37 31 / 13%); translate: 0 -3px; }
+.flipFrame { position: absolute; inset: 0; display: block; transform-style: preserve-3d; }
+.softwareRevealed .flipFrame { transform: rotateX(-180deg); }
+.tileFace { position: absolute; inset: 0; display: grid; place-items: center; padding: 4px; border-radius: inherit; backface-visibility: hidden; -webkit-backface-visibility: hidden; font-size: clamp(10px, 1.6vw, 19px); font-weight: 500; letter-spacing: -.035em; line-height: 1; text-align: center; }
+.tileBack { background: #f8f8f6; transform: rotateX(180deg); }
+.figmaMark { display: block; width: 31%; height: 52%; }
+.adobeMark { display: block; width: 58%; height: 58%; }
+.webMark { display: block; width: 65%; height: 65%; }
+.javascriptMark { display: block; width: 65%; height: 65%; }
+.softwareRow:not(.softwareRevealed) .tile { cursor: default; }
+.softwareRevealed .tile { cursor: pointer; }
+.softwareRevealed .tile::after { position: absolute; top: calc(100% + 10px); left: 50%; z-index: 3; padding: 6px 9px; border: 1px solid var(--line, #dcd9d0); border-radius: 5px; background: var(--bg, #fff); color: var(--ink, #20251f); content: attr(data-label); font-size: 10px; line-height: 1; white-space: nowrap; opacity: 0; pointer-events: none; transform: translate(-50%, -3px); transition: opacity 180ms ease, transform 180ms ease; }
+.softwareRevealed .tile:hover::after, .softwareRevealed .tile:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+.softwareSentence { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.accessibleTools { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 800px) {
+  .sceneInner { width: min(calc(100% - 40px), 700px); }
+  .cardStack { height: clamp(300px, 42vw, 340px); }
+  .capability { height: clamp(62px, 8vw, 72px); padding: 0 20px; border-radius: 20px; }
+  .capability1 { left: 5%; width: 47%; }
+  .capability2 { left: 37%; width: 54%; }
+  .capability3 { left: 9%; width: 43%; }
+  .capability4 { left: 31%; width: 57%; }
+  .capability5 { left: 5%; width: 65%; }
+  .softwareRow { gap: 8px; }
+}
+
+@media (max-width: 520px) {
+  .capabilitiesScene, .softwareScene { min-height: 88vh; min-height: 88svh; }
+  .capabilitiesScene { padding: 98px 0 56px; }
+  .softwareScene { padding: 78px 0 96px; }
+  .sceneInner { width: calc(100% - 32px); }
+  .sectionLabel { margin-bottom: 26px; font-size: 9px; }
+  .cardStack { width: 100%; height: 300px; }
+  .capability { height: 58px; padding: 0 14px; border-radius: 17px; }
+  .capability > span { font-size: clamp(17px, 5.2vw, 22px); }
+  .capability1 { top: 0; left: 3%; width: 70%; }
+  .capability2 { top: 16%; left: 25%; width: 72%; }
+  .capability3 { top: 32%; left: 5%; width: 64%; }
+  .capability4 { top: 48%; left: 17%; width: 80%; }
+  .capability5 { top: 64%; left: 3%; width: 93%; }
+  .softwareRow { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(3px, 1.3vw, 6px); margin-top: 28px; }
+  .tile { border-radius: 7px; }
+  .tileFace { padding: 2px; font-size: clamp(7px, 2.45vw, 10px); letter-spacing: -.045em; }
+  .figmaMark { width: 34%; height: 54%; }
+  .adobeMark, .webMark, .javascriptMark { width: 72%; height: 72%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .capability { opacity: 1; }
+  .capability, .tile, .softwareRevealed .tile::after { transition: none; }
+  .tile { opacity: 1; }
+}

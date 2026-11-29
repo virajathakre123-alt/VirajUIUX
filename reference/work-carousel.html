@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Viraj Thakre — Selected Work</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F8F9FA;--ink:#111111;--mute:#6B7280;--line:#E5E7EB}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'Poppins',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  body{overflow:hidden}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+  #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+  #gl.drag{cursor:grabbing}
+
+  .hud{position:fixed;z-index:10;font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;pointer-events:none}
+  .tl{top:18px;left:clamp(16px,2.2vw,32px)}
+  .tr{top:14px;right:clamp(16px,2.2vw,32px)}
+  .pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;padding:7px 12px;border-radius:99px;letter-spacing:.1em}
+  .pill i{width:6px;height:6px;border-radius:50%;background:#22A06B}
+  .bl{left:clamp(16px,2.2vw,32px);bottom:calc(22px + env(safe-area-inset-bottom,0px));letter-spacing:0;text-transform:none}
+  .bl .n{font-size:28px;font-weight:600;letter-spacing:-.02em;display:block}
+  .bl .m{color:var(--mute);font-size:13px;font-weight:400}
+  .br{right:clamp(16px,2.2vw,32px);bottom:calc(22px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;pointer-events:auto}
+  .br button{border:1px solid var(--ink);padding:10px 16px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;transition:background .2s,color .2s}
+  .br button:hover{background:var(--ink);color:#fff}
+  .cue{position:fixed;left:0;top:0;z-index:20;pointer-events:none;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;
+    border:1px solid var(--ink);display:grid;place-items:center;font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;
+    opacity:0;transition:opacity .25s,transform .15s}
+  @media(pointer:coarse){.cue{display:none}}
+
+  /* Case study overlay (expands from the active card) */
+  .case{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;overflow:auto;padding:clamp(72px,10vh,110px) clamp(20px,6vw,96px) 60px}
+  .case.open{display:block}
+  .case .hero{aspect-ratio:16/8;background:var(--line) center/cover;margin-bottom:36px}
+  .case h2{font-size:clamp(36px,6vw,84px);font-weight:600;letter-spacing:-.03em;line-height:1}
+  .case .meta{color:var(--mute);margin:14px 0 26px;font-size:15px}
+  .case p{max-width:620px;font-size:18px;line-height:1.6;margin-bottom:16px}
+  .case .soon{display:inline-block;margin-top:12px;border-bottom:1px solid var(--ink);font-size:14px}
+  .close{position:fixed;top:14px;right:clamp(16px,2.2vw,32px);z-index:45;border:1px solid var(--ink);background:var(--bg);padding:10px 16px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;display:none}
+  .close.open{display:block}
+
+  /* Fallback (no WebGL / reduced motion): plain horizontal scroll-snap list */
+  .list{display:none}
+  body.fallback{overflow:auto}
+  body.fallback #gl,body.fallback .cue{display:none}
+  body.fallback .list{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:120px 8vw 140px;height:100%;align-items:center}
+  body.fallback .list button{flex:0 0 min(80vw,520px);scroll-snap-align:center;text-align:left;background:#fff;border:1px solid var(--line);padding:14px}
+  body.fallback .list .im{aspect-ratio:16/10;background:var(--line) center/cover;margin-bottom:12px}
+  body.fallback .list b{font-size:22px;font-weight:600;display:block}body.fallback .list span{color:var(--mute);font-size:13px}
+  body.fallback .bl,body.fallback .br{display:none}
+</style>
+</head>
+<body>
+
+<div class="hud tl">01 / Selected work</div>
+<div class="hud tr" id="avail"><span class="pill"><i></i>Available for work</span></div>
+<div class="hud bl" aria-live="polite"><span class="n" id="count">01 / 06</span><span class="m" id="meta"></span></div>
+<div class="hud br"><button id="prev" aria-label="Previous project">Prev</button><button id="next" aria-label="Next project">Next</button></div>
+
+<canvas id="gl" aria-label="Project carousel. Drag, scroll or use arrow keys. Press Enter to open the focused project." tabindex="0"></canvas>
+<div class="cue" id="cue">Drag</div>
+<div class="list" id="list"></div>
+
+<button class="close" id="close">Close</button>
+<article class="case" id="case" aria-live="polite"></article>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+  /* ---------- Content (swap images; fill year/details when verified) ---------- */
+  const AVAILABLE = true;                       // keep only if accurate
+  const RANDOM = true;                          // true: new random photos on every load; false: same photos each time
+  const salt = RANDOM ? Math.random().toString(36).slice(2, 7) : '';
+  const u = seed => `https://picsum.photos/seed/${seed}${salt}/1400/875`;   // random placeholder photos (CORS-enabled)
+  const P = [
+    { t:'Trading Journal', c:'Full-Stack Product · Finance', y:'—', role:'Full-Stack Developer & Product Designer', tools:'React.js, Node.js, SQLite, Render',
+      d:'A full-stack trading journal designed to help users record trades, review their decisions and understand their performance over time.', img:u('work1') },
+    { t:'Juhi Eye Care', c:'Healthcare UX', y:'—', role:'UI/UX Designer & UX Researcher', tools:'Figma',
+      d:'A patient-centred eye clinic platform designed to make treatment information easier to understand and appointment scheduling easier to navigate.', img:u('work2') },
+    { t:'GINLO', c:'Fintech · Behaviour-Focused Design', y:'—', role:'UI/UX Designer & UX Researcher', tools:'Figma',
+      d:'A mobile-first finance experience designed around better money-management habits, clearer financial information and more intuitive tracking.', img:u('work3') },
+    ...[['work4'],['work5'],['work6']].map(([id]) =>
+      ({ t:'Project name', c:'Category', y:'—', role:'', tools:'', d:'Placeholder card. Add a verified project here.', img:u(id), ph:1 }))
+  ];
+  const N = P.length;
+  document.getElementById('avail').style.display = AVAILABLE ? '' : 'none';
+
+  /* ---------- Shared helpers: HUD + case overlay ---------- */
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n + 1).padStart(2, '0');
+  const setHud = i => { $('count').textContent = `${pad(i)} / ${pad(N - 1)}`; $('meta').textContent = `${P[i].c} · ${P[i].y}`; };
+  const cs = $('case'), closeBtn = $('close');
+  let lastFocus = null;
+  function openCase(i, fromRect){
+    const p = P[i]; lastFocus = document.activeElement;
+    cs.innerHTML = `<div class="hero" style="background-image:url('${p.img}')"></div><h2>${p.t}</h2>
+      <p class="meta">${[p.c, p.role, p.tools].filter(Boolean).join(' · ')}</p><p>${p.d}</p><span class="soon">Full case study coming soon</span>`;
+    cs.classList.add('open'); closeBtn.classList.add('open'); closeBtn.focus();
+    const r = fromRect || { l:.27, t:.2, r:.27, b:.2 };
+    cs.animate([{ clipPath:`inset(${r.t*100}% ${r.r*100}% ${r.b*100}% ${r.l*100}%)` }, { clipPath:'inset(0% 0% 0% 0%)' }],
+      { duration:650, easing:'cubic-bezier(.16,.84,.24,1)' });
+  }
+  function closeCase(){
+    const a = cs.animate([{ clipPath:'inset(0% 0% 0% 0%)' }, { clipPath:'inset(20% 27% 20% 27%)' }], { duration:420, easing:'cubic-bezier(.5,0,.2,1)' });
+    a.onfinish = () => { cs.classList.remove('open'); closeBtn.classList.remove('open'); lastFocus && lastFocus.focus(); };
+  }
+  closeBtn.onclick = closeCase;
+  addEventListener('keydown', e => { if (e.key === 'Escape' && cs.classList.contains('open')) closeCase(); });
+
+  /* ---------- Fallback list ---------- */
+  function fallback(){
+    document.body.classList.add('fallback');
+    $('list').innerHTML = P.map((p, i) => `<button data-i="${i}"><div class="im" style="background-image:url('${p.img}')"></div><b>${p.t}</b><span>${p.c}</span></button>`).join('');
+    $('list').onclick = e => { const b = e.target.closest('button'); if (b) openCase(+b.dataset.i); };
+  }
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canvas = $('gl');
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true }); } catch (e) {}
+  if (reduced || !renderer) return fallback();
+
+  /* ---------- Three.js scene ---------- */
+  renderer.setClearColor(0x000000, 0);
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(45, 1, .1, 100);
+  const W = 4.4, H = 2.75, GAP = .6, STEP = W + GAP, L = STEP * N;
+
+  const vert = `
+    uniform float uX,uVel,uTime,uMx,uMy; varying vec2 vUv;
+    void main(){
+      vUv = uv; vec3 p = position;
+      float act = smoothstep(2.4, 0., abs(uX));            // 1 at centre, 0 away from it
+      p.xy *= 1.0 + .07 * act;                              // centred card grows slightly
+      float x = p.x + uX; p.x = x;
+      p.z += x * x * .035 * (1.0 + abs(uVel) * 7.0);        // concave bend, stronger with drag speed
+      p.z += sin(x * .9 + uTime * .8) * .12;                // slow undulation along the strip
+      p.z += sin(p.y * 2.2 + x * .5 + uTime) * .05 * (1.0 + abs(uVel) * 9.0); // vertical ripple
+      p.z += (position.x * uMx + position.y * uMy) * .35 * act;               // cursor tilt on the active card
+      p.z -= .5 * act;                                       // flatten toward the viewer
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+    }`;
+  const frag = `
+    uniform sampler2D uTex; uniform float uVel; varying vec2 vUv;
+    void main(){
+      float o = uVel * .035;                                 // chromatic split grows with speed
+      gl_FragColor = vec4(texture2D(uTex, vUv + vec2(o,0.)).r, texture2D(uTex, vUv).g, texture2D(uTex, vUv - vec2(o,0.)).b, 1.0);
+    }`;
+
+  const cards = P.map((p, i) => {
+    const cv = document.createElement('canvas'); cv.width = 1100; cv.height = 688;
+    const ctx = cv.getContext('2d'), tex = new THREE.CanvasTexture(cv);
+    tex.anisotropy = 4;
+    let img = null;
+    const draw = () => {
+      ctx.fillStyle = '#E5E7EB'; ctx.fillRect(0, 0, cv.width, cv.height);
+      if (img) {                                             // cover-fit the photo
+        const s = Math.max(cv.width / img.width, cv.height / img.height);
+        ctx.drawImage(img, (cv.width - img.width * s) / 2, (cv.height - img.height * s) / 2, img.width * s, img.height * s);
+      }
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, cv.height - 120, cv.width, 120);   // clean label bar
+      ctx.fillStyle = '#111'; ctx.font = '600 52px Poppins, sans-serif'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(p.t, 36, cv.height - 56);
+      ctx.fillStyle = '#6B7280'; ctx.font = '400 26px Poppins, sans-serif';
+      ctx.fillText(`${pad(i)}  ·  ${p.c}`, 36, cv.height - 22);
+      tex.needsUpdate = true;
+    };
+    draw();
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => { img = im; draw(); };                 // on error the grey tile stays
+    im.src = p.img;
+    const mat = new THREE.ShaderMaterial({ vertexShader:vert, fragmentShader:frag, side:THREE.DoubleSide,
+      uniforms:{ uTex:{ value:tex }, uX:{ value:0 }, uVel:{ value:0 }, uTime:{ value:0 }, uMx:{ value:0 }, uMy:{ value:0 } } });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(W, H, 96, 24), mat);
+    scene.add(mesh);
+    return { mesh, mat, draw };
+  });
+  if (document.fonts) document.fonts.load('600 52px Poppins').then(() => cards.forEach(c => c.draw()));
+
+  /* ---------- Sizing (camera distance keeps a card on-screen at any aspect) ---------- */
+  let upp = .01;                                             // world units per CSS pixel at z = 0
+  function resize(){
+    const w = innerWidth, h = innerHeight, a = w / h;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false);
+    cam.aspect = a; cam.position.z = Math.max(8, (W / .8) / (2 * Math.tan(cam.fov * Math.PI / 360) * a));
+    cam.updateProjectionMatrix();
+    upp = 2 * Math.tan(cam.fov * Math.PI / 360) * cam.position.z * a / w;
+  }
+  addEventListener('resize', resize); resize();
+
+  /* ---------- Interaction: drag, wheel, keys, inertia (lerp .08) ---------- */
+  let cur = 0, tg = 0, vel = 0, down = false, sx = 0, lx = 0, moved = 0, dragVel = 0, snapT, mx = 0, my = 0, tmx = 0, tmy = 0;
+  const mod = (a, n) => ((a % n) + n) % n;
+  const snap = extra => { tg = Math.round((tg + (extra || 0)) / STEP) * STEP; };
+  const go = d => { tg = Math.round(tg / STEP) * STEP + d * STEP; };
+
+  canvas.addEventListener('pointerdown', e => { down = true; sx = lx = e.clientX; moved = 0; dragVel = 0; canvas.classList.add('drag'); canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => {
+    tmx = (e.clientX / innerWidth - .5) * 2; tmy = -(e.clientY / innerHeight - .5) * 2;
+    cue.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; cue.style.opacity = 1;
+    if (!down) return;
+    const dx = e.clientX - lx; lx = e.clientX; moved += Math.abs(dx);
+    tg -= dx * upp; dragVel = -dx * upp;
+  });
+  const cue = $('cue');
+  canvas.addEventListener('pointerleave', () => { cue.style.opacity = 0; tmx = tmy = 0; });
+  canvas.addEventListener('pointerup', e => {
+    down = false; canvas.classList.remove('drag');
+    if (moved < 6) {                                         // a click, not a drag
+      const rel = Math.round((e.clientX - innerWidth / 2) / (STEP / upp));
+      const centred = Math.abs(e.clientX - innerWidth / 2) < (W / upp) * .55;
+      if (centred) {
+        const wpx = W / upp * 1.07, hpx = H / upp * 1.07;
+        const l = (innerWidth - wpx) / 2 / innerWidth, t = (innerHeight - hpx) / 2 / innerHeight;
+        openCase(mod(Math.round(cur / STEP), N), { l, r:l, t, b:t });
+      } else go(rel);
+    } else snap(dragVel * 14);
+  });
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault(); tg += (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * .004;
+    clearTimeout(snapT); snapT = setTimeout(() => snap(0), 140);
+  }, { passive:false });
+  addEventListener('keydown', e => {
+    if (cs.classList.contains('open')) return;
+    if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1);
+    if (e.key === 'Enter' && document.activeElement === canvas) openCase(mod(Math.round(cur / STEP), N));
+  });
+  $('prev').onclick = () => go(-1); $('next').onclick = () => go(1);
+
+  /* ---------- Render loop ---------- */
+  let prev = performance.now(), act = -1;
+  (function frame(now){
+    const dt = Math.min((now - prev) / 1000, .05); prev = now;
+    const k = 1 - Math.pow(1 - .08, dt * 60);                // frame-rate independent lerp
+    const before = cur; cur += (tg - cur) * k;
+    vel += (Math.max(-1, Math.min(1, (cur - before) * 6)) - vel) * .2;
+    mx += (tmx - mx) * .08; my += (tmy - my) * .08;
+    cards.forEach((c, i) => {
+      const rel = mod(i * STEP - cur + L / 2, L) - L / 2;    // infinite loop wrap
+      const u = c.mat.uniforms;
+      u.uX.value = rel; u.uVel.value = vel; u.uTime.value = now / 1000; u.uMx.value = mx; u.uMy.value = my;
+    });
+    const a = mod(Math.round(cur / STEP), N);
+    if (a !== act) { act = a; setHud(a); }
+    renderer.render(scene, cam);
+    requestAnimationFrame(frame);
+  })(prev);
+})();
+</script>
+</body>
+</html>
