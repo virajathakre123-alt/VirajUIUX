@@ -42,9 +42,10 @@ const LOOK_AT = new THREE.Vector3(0, 0.1, 0);
 /* ───────────────────────── 3. LANDSCAPE BACKDROP ───────────────────────── */
 function LandscapeBackdrop() {
   const texture = useTexture('/_next/image?url=%2Fimages%2Fwork-landscape.png&w=1200&q=75');
+  const { size } = useThree();
   useMemo(() => { texture.colorSpace = THREE.SRGBColorSpace; }, [texture]);
   return (
-    <mesh position={[0, -4.2, -8]}>
+    <mesh position={[0, size.width <= 600 ? -5.7 : -4.2, -8]}>
       <planeGeometry args={[30, 19.48]} />
       <meshBasicMaterial map={texture} transparent depthWrite={false} toneMapped={false} />
     </mesh>
