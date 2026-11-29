@@ -4,7 +4,7 @@ export const SITE = {
   role: 'UI/UX Designer, Product Designer, Front-End Developer',
   email: 'virajathakre123@gmail.com',
   location: ['Pune', 'Maharashtra', 'India'],
-  portfolio: 'virajthakre123-alt.github.io',
+  portfolio: 'https://viraj-uiux.vercel.app/',
   phone: '',
   linkedin: 'https://www.linkedin.com/in/virajthakre/',
   behance: 'https://www.behance.net/virajthakre',

@@ -62,7 +62,7 @@ export default function ContactSection() {
         <div className="matrix">
           <div data-rv><h3>Location</h3>{SITE.location.map((l) => <p key={l}>{l}</p>)}</div>
           <div data-rv><h3>Direct</h3><a href={`mailto:${SITE.email}`}>{SITE.email}</a>{SITE.phone && <a href={`tel:${SITE.phone.replace(/\s/g, '')}`}>{SITE.phone}</a>}</div>
-          <div data-rv><h3>Portfolio</h3><a href={`https://${SITE.portfolio}`}>{SITE.portfolio}</a></div>
+          <div data-rv><h3>Portfolio</h3><a href={SITE.portfolio} target="_blank" rel="noopener noreferrer">{SITE.portfolio.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a></div>
           <div className="elsewhere" data-rv>
             <h3>Elsewhere</h3>
             <p>Behance: <a href={SITE.behance} target="_blank" rel="noopener noreferrer">{SITE.name}</a></p>
@@ -72,7 +72,7 @@ export default function ContactSection() {
         <div className="pills">
           {social('LinkedIn', SITE.linkedin)}
           {social('Behance', SITE.behance)}
-          <button type="button" data-rv className="pillbtn" onClick={() => { setHint('Resume link will be added later.'); setTimeout(() => setHint(''), 2500) }}>Resume</button>
+          <a data-rv className="pillbtn" href="https://drive.google.com/file/d/1Ey8vdpR1bHciTnDyP6NLmd6CWI-jrZgR/view?usp=sharing" target="_blank" rel="noopener noreferrer">Resume</a>
         </div>
         {hint && <p className="status" role="status" style={{ textAlign: 'center', margin: '-48px auto 40px' }}>{hint}</p>}
         <form className="form" data-rv noValidate onSubmit={submit}>
