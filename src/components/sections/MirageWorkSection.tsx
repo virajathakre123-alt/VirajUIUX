@@ -203,6 +203,8 @@ function ScreenItem({ project, slot, go }: { project: Project; slot: Slot; go: (
 /* ───────────────────────── 5. CAROUSEL ───────────────────────── */
 // d = wrap(i - rot); theta = d*STEP; pos = (sinθ·R, 0, R−cosθ·R); rotation.y = −θ; active = mod(round(target), N)
 function ScreensCarousel({ nav, onActiveChange, go }: { nav: MutableRefObject<Nav>; onActiveChange: (i: number) => void; go: (dir: number) => void }) {
+  const { size } = useThree();
+  const isMobile = size.width <= 600;
   const groups = useRef<(THREE.Group | null)[]>([]);
   const slots = useRef<Slot[]>(projects.map(() => ({ d: 0, focus: 0, vis: 0 })));
   const lastActive = useRef(-1);
@@ -218,14 +220,15 @@ function ScreensCarousel({ nav, onActiveChange, go }: { nav: MutableRefObject<Na
     projects.forEach((_, i) => {
       let d = (((i - n.rot) % N) + N) % N;
       if (d > N / 2) d -= N; // shortest way round the ring
-      const theta = d * STEP, g = groups.current[i], s = slots.current[i];
+      const theta = d * STEP, radius = isMobile ? 6.5 : RADIUS, g = groups.current[i], s = slots.current[i];
       if (!g) return;
+      g.scale.setScalar(isMobile ? 0.8 : 1);
       const a = Math.abs(d);
       s.d = d;
       s.focus = 1 - THREE.MathUtils.smoothstep(a, 0, 1);
       s.vis = 1 - THREE.MathUtils.smoothstep(a, 1, 2);
       g.visible = s.vis > 0.01;
-      g.position.set(Math.sin(theta) * RADIUS, 0, RADIUS - Math.cos(theta) * RADIUS);
+      g.position.set(Math.sin(theta) * radius, 0, radius - Math.cos(theta) * radius);
       g.rotation.y = -theta;
     });
   });
@@ -243,7 +246,19 @@ function ScreensCarousel({ nav, onActiveChange, go }: { nav: MutableRefObject<Na
 
 /* ───────────────────────── 6. SCENE (camera, fog, lights) ───────────────────────── */
 function CameraRig({ nav }: { nav: MutableRefObject<Nav> }) {
-  const { camera, pointer } = useThree();
+  const { camera, pointer, size } = useThree();
+  useEffect(() => {
+    if (!(camera instanceof THREE.PerspectiveCamera)) return;
+    if (size.width <= 600) {
+      const aspect = size.width / size.height;
+      const targetWidth = SCREEN_W * 0.8;
+      const distance = BASE_Z - 0.8;
+      camera.fov = Math.max(42, THREE.MathUtils.radToDeg(2 * Math.atan(targetWidth / (2 * distance * aspect))));
+    } else {
+      camera.fov = 42;
+    }
+    camera.updateProjectionMatrix();
+  }, [camera, size.width, size.height]);
   useFrame((_, dt) => {
     const push = Math.min(Math.abs(nav.current.vel), 3) * 0.35; // cinematic push while swinging
     camera.position.x = THREE.MathUtils.damp(camera.position.x, pointer.x * 0.6, 3, dt);

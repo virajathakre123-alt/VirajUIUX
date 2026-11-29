@@ -116,7 +116,14 @@
 }
 
 @media (max-width: 600px) {
-  .overlay { padding: 24px 16px; }
-  .footer { gap: 8px; font-size: 12px; }
-  .projectLink { padding: 10px 12px; font-size: 11px; white-space: nowrap; }
+  .center { top: clamp(82px, 13vh, 112px); width: calc(100% - 32px); }
+  .title { font-size: clamp(1.8rem, 8vw, 3rem); line-height: 1.05; }
+  .category { margin-top: 7px; font-size: 12px; line-height: 1.45; }
+  .overlay { padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
+  .footer { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 14px 10px; font-size: 12px; }
+  .footerButton { max-width: 100%; min-height: 44px; line-height: 1.35; overflow-wrap: anywhere; }
+  .previous { padding-right: 8px; }
+  .next { padding-left: 8px; }
+  .sideLabel { font-size: 9px; }
+  .projectLink { grid-column: 1 / -1; justify-self: center; min-height: 42px; padding: 10px 20px; font-size: 11px; white-space: nowrap; }
 }
