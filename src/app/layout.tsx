@@ -1,6 +1,10 @@
 import type { Metadata } from 'next'
 import './globals.css'
-export const metadata: Metadata = { title: 'Viraj Thakre — UI/UX Designer', description: 'Portfolio of Viraj Thakre, a UI/UX and Product Designer with a front-end mindset, based in Pune, India.' }
+export const metadata: Metadata = {
+  title: 'Viraj Thakre — UI/UX Designer',
+  description: 'Portfolio of Viraj Thakre, a UI/UX and Product Designer with a front-end mindset, based in Pune, India.',
+  icons: { icon: '/favicon.png', shortcut: '/favicon.png', apple: '/favicon.png' },
+}
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
