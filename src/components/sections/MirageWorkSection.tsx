@@ -41,7 +41,7 @@ const LOOK_AT = new THREE.Vector3(0, 0.1, 0);
 
 /* ───────────────────────── 3. LANDSCAPE BACKDROP ───────────────────────── */
 function LandscapeBackdrop() {
-  const texture = useTexture('/images/work-landscape.png');
+  const texture = useTexture('/_next/image?url=%2Fimages%2Fwork-landscape.png&w=1200&q=75');
   useMemo(() => { texture.colorSpace = THREE.SRGBColorSpace; }, [texture]);
   return (
     <mesh position={[0, -4.2, -8]}>
@@ -96,12 +96,12 @@ function ScreenItem({ project, slot, go }: { project: Project; slot: Slot; go: (
   const tex = useMemo(() => {
     if (project.imageTextureUrl.endsWith('.mp4')) {
       const video = document.createElement('video');
-      video.src = project.imageTextureUrl;
+      video.dataset.src = project.imageTextureUrl;
       video.crossOrigin = 'anonymous';
       video.loop = true;
       video.muted = true;
       video.playsInline = true;
-      video.preload = 'auto';
+      video.preload = 'none';
       return new THREE.VideoTexture(video);
     }
     return new THREE.TextureLoader().load(project.imageTextureUrl);
@@ -109,7 +109,6 @@ function ScreenItem({ project, slot, go }: { project: Project; slot: Slot; go: (
   useEffect(() => {
     if (!(tex instanceof THREE.VideoTexture)) return;
     const video = tex.image as HTMLVideoElement;
-    void video.play().catch(() => {});
     return () => { video.pause(); video.removeAttribute('src'); video.load(); tex.dispose(); };
   }, [tex]);
   useEffect(() => { tex.colorSpace = THREE.SRGBColorSpace; tex.needsUpdate = true; }, [tex]);
@@ -117,6 +116,7 @@ function ScreenItem({ project, slot, go }: { project: Project; slot: Slot; go: (
   const plane = useRef<THREE.Mesh>(null!);
   const mat = useRef<THREE.MeshBasicMaterial>(null!);
   const hover = useRef(false);
+  const videoPlaying = useRef(false);
   const mouseTarget = useRef(new THREE.Vector2(99, 99));
   const strength = useRef(0);
 
@@ -151,6 +151,21 @@ function ScreenItem({ project, slot, go }: { project: Project; slot: Slot; go: (
     uniforms.uStrength.value = strength.current;
     uniforms.uOpacity.value = slot.vis * (0.35 + 0.65 * slot.focus);
     mat.current.color.setScalar((0.25 + 0.75 * slot.focus) * slot.vis); // dim side screens
+
+    if (tex instanceof THREE.VideoTexture) {
+      const video = tex.image as HTMLVideoElement;
+      if (slot.focus > 0.9 && !videoPlaying.current) {
+        if (!video.src && video.dataset.src) {
+          video.src = video.dataset.src;
+          video.load();
+        }
+        videoPlaying.current = true;
+        void video.play().catch(() => { videoPlaying.current = false; });
+      } else if (slot.focus <= 0.9 && videoPlaying.current) {
+        video.pause();
+        videoPlaying.current = false;
+      }
+    }
   });
 
   const onMove = (e: ThreeEvent<PointerEvent>) => {

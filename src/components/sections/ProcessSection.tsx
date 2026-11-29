@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef } from 'react'
+import Image from 'next/image'
 import { gsap, ScrollTrigger } from '@/lib/gsap'
 import { ORBIT, STORY } from '@/data/site'
 
@@ -53,8 +54,7 @@ export default function ProcessSection() {
       <div className="ring" aria-hidden="true">
         {ORBIT.map((d, i) => (
           <div key={i} ref={(el) => { thumbs.current[i] = el }} className="thumb" style={{ aspectRatio: d.ratio }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={d.src} alt="" decoding="async" loading="lazy" />
+            <Image src={d.src} alt="" fill sizes="125px" quality={70} loading="lazy" />
           </div>
         ))}
       </div>

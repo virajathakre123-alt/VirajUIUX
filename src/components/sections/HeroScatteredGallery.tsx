@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
 import { gsap } from '@/lib/gsap'
 import { HERO, SITE } from '@/data/site'
 
@@ -85,8 +86,7 @@ export default function HeroSection() {
       <div className="deck">
         {HERO.map((d, i) => (
           <div key={i} ref={(el) => { cards.current[i] = el }} className="c" style={{ ['--w' as string]: d.w, aspectRatio: d.ratio }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={d.src} alt="" decoding="async" />
+            <Image src={d.src} alt="" fill sizes="(max-width: 700px) 22vw, 16vw" quality={75} />
           </div>
         ))}
       </div>
